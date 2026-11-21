@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero de permanencia escolar · Buscador IE</title>
+<meta name="description" content="Resultados de la estrategia de monitoreo y seguimiento a la permanencia escolar en cada institución educativa oficial de Medellín.">
+<link rel="icon" href="assets/logo-alcaldia-medellin.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --navy:#102341;--navy-2:#2a3f60;--ink:#2c3847;--ink-2:#4f5b6d;
+    --green:#0a6b50;--green-bright:#0b8a62;--green-soft:#e2f0ea;--green-arc:#d5e8df;
+    --rule:#c2cad7;--track:#dfe5ec;--paper:#ffffff;--zebra:#f5f7fa;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#e6e9ee;color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  a{color:var(--green)}
+  :focus-visible{outline:2px solid var(--green-bright);outline-offset:2px}
+
+  /* Barra superior: volver al buscador y elegir institución (no se imprime) */
+  .barra{max-width:900px;margin:0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:14px 0}
+  .barra a.volver{font:600 12px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);text-decoration:none;padding:8px 0}
+  .barra a.volver:hover{color:var(--green)}
+  .barra .elige{display:flex;align-items:center;gap:8px;flex:1 1 320px;min-width:0;justify-content:flex-end}
+  .barra label{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+  .barra select{flex:1 1 0;width:100%;max-width:440px;min-width:0;font:500 14px "IBM Plex Sans",sans-serif;color:var(--navy);padding:9px 10px;border:1px solid var(--rule);border-radius:0;background:var(--paper)}
+  .barra button{font:600 11px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;background:var(--navy);color:#fff;border:0;padding:10px 14px;cursor:pointer}
+  .barra button:hover{background:var(--green)}
+
+  .hoja{max-width:900px;margin:0 auto 40px;background:var(--paper);padding:56px 60px 60px;position:relative;overflow:hidden}
+  .arco{position:absolute;top:-70px;right:-120px;width:340px;height:340px;border:46px solid var(--green-arc);border-radius:50%;pointer-events:none}
+  .contenido{position:relative;z-index:1}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:500;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-2);margin:0;line-height:1.7}
+  h1{font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-size:46px;line-height:1.04;letter-spacing:-.028em;color:var(--navy);margin:20px 0 14px;max-width:560px}
+  .subtitulo{font-size:16.5px;color:var(--navy-2);margin:0 0 30px;max-width:480px}
+  .header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+  .sello{width:88px;height:auto;flex:0 0 auto;position:relative;z-index:2;margin-top:4px}
+  .cadena-modelo{display:flex;flex-wrap:wrap;gap:6px 0;border-top:2px solid var(--navy);border-bottom:2px solid var(--navy);padding:13px 0;margin:0 0 26px}
+  .cadena-modelo span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+  .cadena-modelo span::after{content:" → ";color:var(--navy-2)}
+  .cadena-modelo span:last-child::after{content:""}
+  .cadena-modelo span:last-child{color:var(--navy)}
+
+  .desercion{border:2px solid var(--green);background:var(--green-soft);padding:22px 26px 24px;margin-bottom:26px}
+  .desercion .eyebrow{color:var(--green);font-weight:600;letter-spacing:.15em}
+  .serie{display:flex;align-items:flex-end;flex-wrap:wrap;gap:0 18px;margin-top:16px}
+  .hito{display:flex;flex-direction:column}
+  .hito .anio{font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;color:var(--navy);margin-bottom:2px}
+  .hito .valor{font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-size:42px;line-height:1;letter-spacing:-.03em;color:var(--navy);font-variant-numeric:tabular-nums}
+  .hito:last-child .valor{color:var(--green-bright);font-size:48px}
+  .delta{display:flex;flex-direction:column;align-items:center;padding-bottom:8px}
+  .delta .flecha{font-size:15px;line-height:1;color:var(--green)}
+  .delta .pp{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.02em;margin-top:4px;white-space:nowrap;background:var(--green);color:#fff;padding:3px 8px}
+  .corte{display:inline-block;background:var(--navy);color:#fff;font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:10px 18px}
+  .regla-fuerte{border:none;border-top:5px solid var(--navy);margin:38px 0 0}
+
+  section{padding:32px 0}
+  section + section{border-top:1px solid var(--rule)}
+  .cab{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin-bottom:14px}
+  h2{font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-size:26px;letter-spacing:.005em;text-transform:uppercase;color:var(--navy);margin:0;line-height:1.15}
+  .cab .apostilla{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:500;color:var(--ink-2)}
+  section p{margin:0 0 18px;max-width:700px}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:20px 0 0}
+  .kpi{background:var(--paper);padding:18px 20px}
+  .kpi .n{font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-size:38px;line-height:1;letter-spacing:-.03em;color:var(--navy);font-variant-numeric:tabular-nums;display:block}
+  .kpi .r{display:block;font-size:13.5px;color:var(--ink);line-height:1.4;margin-top:7px;font-weight:600}
+  .kpi .d{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-2);line-height:1.55;margin-top:6px}
+
+  .hero-matricula{border:3px solid var(--navy);border-left:14px solid var(--green);padding:24px 28px 26px;margin:20px 0 0}
+  .hero-matricula .hero-rot{display:block;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--navy)}
+  .hero-matricula .hero-n{display:block;font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-size:76px;line-height:1;letter-spacing:-.04em;color:var(--green-bright);font-variant-numeric:tabular-nums;margin:10px 0 4px}
+  .hero-matricula .hero-n.sin{font-size:34px;color:var(--ink-2)}
+  .hero-matricula .hero-periodo{display:block;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--navy-2);letter-spacing:.06em}
+  .aliados{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+  .aliado{border:1px solid var(--rule);border-left:5px solid var(--green);padding:15px 18px}
+  .aliado .nivel{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);display:block}
+  .aliado h4{font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-size:15.5px;color:var(--navy);margin:6px 0 0;line-height:1.28}
+  .aliado h4.sin{color:var(--ink-2);font-weight:600;font-family:"IBM Plex Sans",sans-serif;font-size:14px}
+  .aliados-rot{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);margin:26px 0 0 !important;padding-bottom:8px;border-bottom:3px solid var(--green)}
+  ul.lista{margin:0;padding:0;list-style:none}
+  ul.lista li{padding:10px 0 10px 24px;border-bottom:1px solid var(--rule);position:relative;font-size:14.5px;color:var(--ink)}
+  ul.lista li:last-child{border-bottom:none}
+  ul.lista li::before{content:"";position:absolute;left:0;top:20px;width:12px;height:3px;background:var(--green)}
+  ul.lista li.sin{color:var(--ink-2)}
+  .integrantes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .integrantes span{font-size:13px;font-weight:600;color:var(--navy);background:var(--paper);border:2px solid var(--green);padding:8px 14px}
+  .integrantes span b{color:var(--green)}
+  .integrantes span.no{border-color:var(--rule)}
+  .integrantes span.no b{color:var(--ink-2)}
+
+  #map{height:420px;border:1px solid var(--rule);margin-top:18px;background:var(--zebra)}
+  #map .sin-mapa{padding:24px;font-family:"IBM Plex Mono",monospace;font-size:12px;margin:0}
+  .leaflet-tooltip.lb{background:var(--navy);color:#fff;border:0;border-radius:0;font:600 10.5px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;box-shadow:none}
+  .leaflet-tooltip.lb:before{display:none}
+  .leaflet-popup-content-wrapper{border-radius:0}
+  .leaflet-popup-content{font:500 12.5px "IBM Plex Sans",sans-serif;margin:10px 12px}
+  .leaflet-popup-content b{color:var(--navy);font-family:"Archivo",sans-serif}
+
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 16px}
+  th{text-align:left;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:#fff;background:var(--navy);padding:11px 14px}
+  td{padding:12px 14px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;color:var(--navy-2)}
+  tbody tr:nth-child(even) td{background:var(--zebra)}
+  .num{text-align:right}
+  td .full{display:block;font-size:12px;color:var(--ink-2);margin-top:2px}
+  tr.total td{font-weight:700;color:var(--navy);background:var(--green-soft);border-bottom:3px solid var(--navy);border-top:2px solid var(--navy)}
+  tbody tr.total:nth-child(even) td{background:var(--green-soft)}
+  tr.otra td{font-style:italic}
+  tr.r{cursor:pointer}
+  tr.r:hover td{background:var(--green-soft)}
+  tr.on td{background:var(--green-soft);box-shadow:inset 0 -2px 0 var(--green)}
+  td.pct .pct-val{display:block;font-weight:700;color:var(--navy)}
+  td.pct .pct-track{display:block;width:82px;height:7px;background:var(--track);margin-left:auto;margin-top:6px;border:1px solid var(--rule)}
+  td.pct .pct-track span{display:block;height:100%;background:var(--green)}
+  tr.total td.pct .pct-track span{background:var(--green-bright)}
+  .franja{background:var(--green-soft);border-left:6px solid var(--green);padding:16px 22px;margin:0 0 18px;font-family:"Archivo",system-ui,sans-serif;font-weight:700;font-size:16.5px;color:var(--navy)}
+  .franja .destaca{color:var(--green);font-size:20px}
+  .nota{font-size:13px;color:var(--ink-2)}
+
+  .mesas-box{background:var(--navy);color:#fff;padding:24px 28px;margin:22px 0 0;border-left:14px solid var(--green-bright);display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .mesas-box .mn{font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-size:64px;line-height:1;letter-spacing:-.035em;color:#8fd9bd}
+  .mesas-box .mesas-titulo{display:block;font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-size:24px;line-height:1.12;letter-spacing:.01em;text-transform:uppercase}
+  .mesas-box .mesas-glosa{display:block;font-size:14px;color:#bcd7ea;margin-top:8px;line-height:1.5;max-width:560px}
+
+  .card{border:2px solid var(--green);overflow:hidden;margin-top:6px}
+  .card-top{display:flex;align-items:center;gap:22px;padding:22px 26px;background:var(--green-soft)}
+  .card-top .big{font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-size:76px;line-height:1;letter-spacing:-.03em;color:var(--green-bright);font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .card-top h3{font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-size:19px;line-height:1.28;color:var(--navy);margin:0 0 5px}
+  .card-top .desc{font-family:"IBM Plex Mono",monospace;font-size:11.5px;line-height:1.6;color:var(--navy-2)}
+  .card .subhead{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--navy);padding:16px 26px 0}
+  .card .bars{display:flex;flex-direction:column;gap:12px;padding:12px 26px 22px}
+  .card .bar-row{display:grid;grid-template-columns:186px 1fr 52px;align-items:center;gap:14px}
+  .card .bar-label{font-size:13.5px;color:var(--ink)}
+  .card .bar-row.otra .bar-label{font-style:italic}
+  .card .bar-track{background:var(--track);height:18px;overflow:hidden;border:1px solid var(--rule)}
+  .card .bar-fill{background:var(--green);height:100%}
+  .card .bar-row.otra .bar-fill{background:var(--navy-2)}
+  .card .bar-val{font-family:"Archivo",system-ui,sans-serif;font-weight:800;font-size:16px;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
+  .card .vacio{padding:18px 26px 22px;margin:0;color:var(--ink-2)}
+
+  footer{border-top:5px solid var(--navy);margin-top:36px;padding-top:22px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+  footer p{margin:0 0 8px;max-width:760px}
+  footer strong{color:var(--navy)}
+  footer ul{margin:0 0 10px;padding-left:18px}
+
+  .vacio-ie{padding:40px 0;text-align:left}
+  .vacio-ie h1{font-size:34px}
+
+  @media (max-width:760px){
+    .barra{padding:12px 14px}
+    .barra .elige{justify-content:flex-start}
+    .hoja{padding:32px 18px 40px}
+    h1{font-size:30px}
+    .subtitulo{font-size:15px}
+    .arco{width:220px;height:220px;border-width:34px;top:-50px;right:-80px}
+    .header-top{flex-wrap:nowrap;gap:12px}
+    .sello{width:60px}
+    h2{font-size:21px}
+    .hito .valor{font-size:30px}
+    .hito:last-child .valor{font-size:34px}
+    .serie{display:grid;grid-template-columns:auto auto;justify-content:start;gap:14px 26px}
+    .hito:last-child{grid-column:1/-1}
+    .hito .valor{white-space:nowrap}
+    .delta{display:none}
+    .kpis{grid-template-columns:repeat(3,1fr)}
+    .kpi .d{display:none}
+    .kpi .r{font-size:12.5px}
+    .hero-matricula{padding:18px 18px 20px;border-left-width:10px}
+    .hero-matricula .hero-n{font-size:56px}
+    .kpi{padding:14px}
+    .kpi .n{font-size:30px}
+    #map{height:340px}
+    table{font-size:13px}
+    th,td{padding:9px 8px}
+    th{font-size:10px;letter-spacing:.06em}
+    td.pct .pct-track{width:44px}
+    .sedes-t th{font-size:9px;letter-spacing:.02em;padding:9px 5px}
+    .sedes-t td{padding:9px 5px;font-size:12.5px}
+    .card-top{flex-wrap:wrap;padding:18px}
+    .card-top .big{font-size:52px}
+    .card .bars{padding:12px 18px 18px}
+    .card .subhead{padding:14px 18px 0}
+    .card .bar-row{grid-template-columns:1fr 40px;gap:4px 10px}
+    .card .bar-label{grid-column:1/-1}
+    .mesas-box{padding:20px;border-left-width:10px}
+    .mesas-box .mn{font-size:52px}
+    .mesas-box .mesas-titulo{font-size:20px}
+    .franja{font-size:15px}.franja .destaca{font-size:17px}
+  }
+  @media (max-width:360px){.kpi{padding:12px 10px}.kpi .n{font-size:26px}td.pct .pct-track{display:none}.sedes-t td,.sedes-t th{padding:8px 3px}.sedes-t th{font-size:8.5px;letter-spacing:0;overflow-wrap:anywhere;hyphens:auto}.sedes-t td{font-size:11.5px}}
+  @media print{body{background:#fff}.barra{display:none}.hoja{max-width:none;padding:0;margin:0}section,table,.card{break-inside:avoid}@page{margin:14mm}}
+</style>
+</head>
+<body>
+<nav class="barra" aria-label="Tablero de permanencia">
+  <a class="volver" id="volver" href="index.html">← Buscador de instituciones</a>
+  <div class="elige">
+    <label for="sel-ie">Institución</label>
+    <select id="sel-ie"><option value="">Elige una institución…</option></select>
+    <button type="button" id="imprimir">Imprimir</button>
+  </div>
+</nav>
+
+<div class="hoja">
+<div class="arco" aria-hidden="true"></div>
+<div class="contenido">
+
+<div class="vacio-ie" id="vacio" hidden>
+  <p class="eyebrow">Secretaría de Educación de Medellín · En el Colegio Contamos con Vos</p>
+  <h1>Tablero de permanencia escolar</h1>
+  <p class="subtitulo" id="vacio-txt">Elige una institución en la lista de arriba para ver los resultados de la estrategia de monitoreo y seguimiento a la permanencia escolar.</p>
+</div>
+
+<div id="tablero" hidden>
+<header>
+  <div class="header-top">
+    <div>
+      <p class="eyebrow">Secretaría de Educación de Medellín · En el Colegio Contamos con Vos</p>
+      <h1 id="ie-nombre"></h1>
+      <p class="subtitulo">Resultados de la estrategia de monitoreo y seguimiento a la permanencia escolar.</p>
+    </div>
+    <img class="sello" src="assets/sello-contamos-con-vos.png" alt="En el Colegio Contamos con Vos">
+  </div>
+  <div class="cadena-modelo" aria-label="Modelo de la estrategia">
+    <span>Monitoreo</span><span>Identificación</span><span>Caracterización</span><span>Acompañamiento</span><span>Articulación</span><span>Protección de la trayectoria educativa</span><span>Permanencia</span>
+  </div>
+  <div class="desercion">
+    <p class="eyebrow">Estudiantes reportados en ausentismo, acompañados y activos</p>
+    <div class="serie">
+      <div class="hito"><span class="anio">Ausentes</span><span class="valor" id="h-aus"></span></div>
+      <div class="delta" aria-hidden="true"><span class="flecha">→</span><span class="pp">Acompañamiento</span></div>
+      <div class="hito"><span class="anio">Acompañados y activos</span><span class="valor" id="h-ret"></span></div>
+      <div class="delta" aria-hidden="true"><span class="flecha">=</span><span class="pp">Tasa</span></div>
+      <div class="hito"><span class="anio">% activos acompañados</span><span class="valor" id="h-tasa"></span></div>
+    </div>
+  </div>
+  <span class="corte" id="corte"></span>
+  <hr class="regla-fuerte">
+</header>
+
+<section>
+  <div class="cab"><h2>La institución</h2><span class="apostilla" id="apostilla"></span></div>
+  <div class="hero-matricula"><span class="hero-rot">Matrícula oficial</span><span class="hero-n" id="mat-n"></span><span class="hero-periodo" id="mat-txt"></span></div>
+  <div class="kpis" id="kpis"></div>
+  <p class="aliados-rot">Rectoría y acompañamiento</p>
+  <div class="aliados" id="equipo"></div>
+  <p class="aliados-rot">Medias técnicas</p>
+  <ul class="lista" id="medias"></ul>
+  <p class="aliados-rot">Estrategias de permanencia</p>
+  <div class="integrantes" id="estrategias"></div>
+</section>
+
+<section>
+  <div class="cab"><h2>Sedes</h2><span class="apostilla">Ubicación según el Directorio Único de Establecimientos</span></div>
+  <div id="map" role="region" aria-label="Mapa de las sedes"></div>
+  <div class="tw"><table class="sedes-t"><caption class="sr-only">Sedes de la institución</caption><thead><tr><th scope="col">Sede</th><th scope="col">Dirección</th><th scope="col">Barrio</th></tr></thead><tbody id="sedes"></tbody></table></div>
+</section>
+
+<section>
+  <div class="cab"><h2>Seguimiento al ausentismo escolar</h2><span class="apostilla" id="aus-apostilla">Estudiantes reportados como ausentes</span></div>
+  <p>Estudiante acompañado y activo: estudiante reportado en ausentismo que recibió acompañamiento de la estrategia y hoy aparece matriculado en el SIMAT.</p>
+  <div class="tw"><table class="sedes-t"><caption class="sr-only">Ausentismo por sede</caption><thead><tr><th scope="col">Sede</th><th scope="col" class="num">Ausentes</th><th scope="col" class="num">Acompañados y activos</th><th scope="col" class="num">En seguimiento</th><th scope="col" class="num">% estudiantes activos acompañados</th></tr></thead><tbody id="tsede"></tbody></table></div>
+  <p class="franja" id="franja"></p>
+  <div class="mesas-box"><span class="mn" id="mesas"></span><div><span class="mesas-titulo">Mesas de Permanencia Escolar</span><span class="mesas-glosa">Espacios institucionales de análisis, articulación y toma de decisiones para identificar tempranamente el ausentismo y definir acciones de acompañamiento a los estudiantes y sus familias.</span></div></div>
+</section>
+
+<section>
+  <div class="cab"><h2>Retirados con matrícula gestionada</h2><span class="apostilla" id="rt-apostilla"></span></div>
+  <div class="card">
+    <div class="card-top"><div class="big" id="rt-n"></div><div><h3 id="rt-titulo"></h3><div class="desc" id="rt-desc"></div></div></div>
+    <div class="subhead" id="rt-sub">Sede de la que se retiraron</div>
+    <div class="bars" id="rt-bars"></div>
+  </div>
+</section>
+
+<footer id="pie"></footer>
+</div>
+</div>
+</div>
+
+<script src="datos/tablero.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var T=(typeof TABLERO!=='undefined')?TABLERO:{},M=(typeof TABLERO_META!=='undefined')?TABLERO_META:{fuentes:{}};
+var f=function(n){return (n==null?0:n).toLocaleString('es-CO');};
+var esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var pc=function(a,b){return b?Math.round(a/b*1000)/10:0;};
+var fmtP=function(p){return String(p).replace('.',',');};
+var ddmm=function(iso){var p=(iso||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:'';};
+/* «11 - Laureles Estadio» → «Comuna 11 Laureles Estadio»; «70 - Corregimiento De Altavista» → «Corregimiento de Altavista» */
+function comuna(c){
+  if(!c)return '';var i=c.indexOf(' - '),num=i>-1?c.slice(0,i):'',nom=i>-1?c.slice(i+3):c;
+  nom=nom.replace(/\b(De|Del|La|Las|Los|El|Y)\b/g,function(w,_,k){return k===0?w:w.toLowerCase();});
+  return /^corregimiento/i.test(nom)?nom:('Comuna '+num+' '+nom).trim();
+}
+function corto(n){return n.replace(/^Institución Educativa\b/,'la I.E.').replace(/^Centro Educativo\b/,'el C.E.').replace(/^Instituto\b/,'el Instituto').replace(/^Institución\b/,'la Institución');}
+
+var SEL=null,REC=null,map=null,mk=[],base=null;
+function opciones(){
+  var s=$('sel-ie'),ks=Object.keys(T).sort(function(a,b){return T[a].n.localeCompare(T[b].n,'es');});
+  ks.forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=T[k].n;s.appendChild(o);});
+  s.addEventListener('change',function(){if(s.value)location.hash='ie-'+s.value;});
+}
+function desdeHash(){
+  var m=location.hash.match(/^#ie-(\d+)/),k=m&&m[1];
+  if(k&&!T[k]&&T[k.slice(0,12)+'01'])k=k.slice(0,12)+'01';
+  $('sel-ie').value=k&&T[k]?k:'';
+  if(!k||!T[k]){
+    $('tablero').hidden=true;$('vacio').hidden=false;
+    $('vacio-txt').textContent=k?'No hay datos del tablero para la institución con código DANE '+k+'. Elige otra en la lista de arriba.':'Elige una institución en la lista de arriba para ver los resultados de la estrategia de monitoreo y seguimiento a la permanencia escolar.';
+    document.title='Tablero de permanencia escolar · Buscador IE';$('volver').href='index.html';return;
+  }
+  $('vacio').hidden=true;$('tablero').hidden=false;
+  pintar(k);
+}
+
+function pintar(k){
+  var r=REC=T[k];SEL=null;
+  var sd=r.sd.map(function(s,i){return Object.assign({i:i},s);});
+  var otr=r.otr||{},aus=r.aus[0],act=r.aus[1],tasa=pc(act,aus);
+  document.title='Permanencia · '+r.n;
+  $('volver').href='index.html#ie-'+k;
+  $('ie-nombre').textContent=r.n;
+  $('h-aus').textContent=f(aus);$('h-ret').textContent=f(act);$('h-tasa').textContent=aus?fmtP(tasa)+' %':'—';
+  $('corte').textContent='Corte '+(M.corte_txt||'');
+  $('apostilla').textContent=[comuna(r.com),r.nuc?'Núcleo educativo '+r.nuc:''].filter(Boolean).join(' · ');
+
+  /* La institución */
+  var mn=$('mat-n');mn.textContent=r.mat!=null?f(r.mat):'Sin dato';mn.className='hero-n'+(r.mat!=null?'':' sin');
+  $('mat-txt').textContent='Estudiantes matriculados · '+sd.length+' sede'+(sd.length!==1?'s':'');
+  $('kpis').innerHTML=[[r.mes,'Mesas de permanencia','realizadas con la institución'],[r.mt.length,'Medias técnicas','ofrecidas en la media'],[sd.length,'Sedes','según el DUE']]
+    .map(function(x){return '<div class="kpi"><span class="n">'+f(x[0])+'</span><span class="r">'+x[1]+'</span><span class="d">'+x[2]+'</span></div>';}).join('');
+  var eq=r.eq||{};
+  $('equipo').innerHTML=[['Rectoría',eq.rec],['Guardián de permanencia',eq.gua],['Apoyo transversal',eq.apo]]
+    .map(function(x){return '<div class="aliado"><span class="nivel">'+x[0]+'</span><h4'+(x[1]?'':' class="sin"')+'>'+esc(x[1]||'Sin dato en el DUE')+'</h4></div>';}).join('');
+  $('medias').innerHTML=r.mt.length?r.mt.map(function(m){return '<li>'+esc(m)+'</li>';}).join(''):'<li class="sin">La institución no registra media técnica.</li>';
+  $('estrategias').innerHTML=[['Programa de Alimentación Escolar (PAE)',r.pae],['Transporte escolar',r.tra]]
+    .map(function(x){return '<span'+(x[1]?'':' class="no"')+'>'+x[0]+': <b>'+(x[1]?'Sí':'No')+'</b></span>';}).join('');
+
+  /* Sedes */
+  $('sedes').innerHTML=sd.map(function(s){return '<tr class="r" tabindex="0" data-i="'+s.i+'"><td><b style="color:var(--navy)">'+esc(s.n)+'</b>'+(s.n!==s.full?'<span class="full">'+esc(s.full)+'</span>':'')+'</td><td>'+esc(s.dir||'Sin dirección')+'</td><td>'+esc(s.b||'—')+'</td></tr>';}).join('');
+
+  /* Ausentismo por sede */
+  var filas=sd.map(function(s){return {i:s.i,n:s.n,a:s.a[0],r:s.a[1]};});
+  if(otr.a)filas.push({i:-1,n:'Hoy en otra institución',a:otr.a[0],r:otr.a[1],otra:true});
+  var pctCell=function(p,a){return '<td class="num pct"><span class="pct-val">'+(a?fmtP(p)+' %':'—')+'</span><span class="pct-track"><span style="width:'+(a?p:0)+'%"></span></span></td>';};
+  $('aus-apostilla').textContent=M.regla_ausentes==='reportada'?'Estudiantes reportados como ausentes por la institución':'Estudiantes reportados como ausentes con matrícula en la institución';
+  window._tabla=function(){
+    $('tsede').innerHTML=filas.map(function(x){var p=pc(x.r,x.a);return '<tr class="'+(x.otra?'otra':'r'+(x.i===SEL?' on':''))+'"'+(x.otra?'':' tabindex="0" data-i="'+x.i+'"')+'><td>'+esc(x.n)+'</td><td class="num">'+f(x.a)+'</td><td class="num">'+f(x.r)+'</td><td class="num">'+f(x.a-x.r)+'</td>'+pctCell(p,x.a)+'</tr>';}).join('')
+      +'<tr class="total"><td>Total</td><td class="num">'+f(aus)+'</td><td class="num">'+f(act)+'</td><td class="num">'+f(aus-act)+'</td>'+pctCell(tasa,aus)+'</tr>';
+    document.querySelectorAll('#sedes tr.r').forEach(function(tr){tr.classList.toggle('on',+tr.dataset.i===SEL);});
+  };
+  window._tabla();
+  $('franja').innerHTML='Corte '+esc(ddmm(M.corte))+' · <span class="destaca">'+f(aus)+' AUSENTES → '+f(act)+' ACOMPAÑADOS Y ACTIVOS</span>';
+  $('mesas').textContent=f(r.mes);
+
+  /* Retirados con matrícula gestionada */
+  var rt=r.ret;
+  $('rt-apostilla').textContent='Cruce con SIMAT · corte '+ddmm(M.corte);
+  $('rt-n').textContent=f(rt[0]);
+  $('rt-titulo').textContent='Estudiantes retirados que, con el acompañamiento de la estrategia, hoy están matriculados en '+corto(r.n);
+  $('rt-desc').textContent=f(rt[1])+' con cupo matriculado · '+f(rt[2])+' con datos inconsistentes en la gestión'+(rt[3]?' · '+f(rt[3])+' en otros estados de la gestión':'');
+  var bars=sd.map(function(s){return {n:s.n,v:s.r};});
+  if(otr.r)bars.push({n:'Venían de otras instituciones',v:otr.r,otra:true});
+  var mx=Math.max.apply(null,bars.map(function(b){return b.v;}).concat([1]));
+  $('rt-sub').hidden=!rt[0];
+  $('rt-bars').innerHTML=rt[0]?bars.map(function(b){return '<div class="bar-row'+(b.otra?' otra':'')+'"><span class="bar-label">'+esc(b.n)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(b.v/mx*100)+'%"></div></div><span class="bar-val">'+f(b.v)+'</span></div>';}).join('')
+    :'<p class="vacio">La base de retirados no registra estudiantes con matrícula gestionada en esta institución.</p>';
+
+  /* Pie */
+  var F=M.fuentes||{};
+  $('pie').innerHTML='<p><strong>Fuentes:</strong></p><ul>'+['ausentismo','retirados','matricula','mesas','due','sedes'].filter(function(x){return F[x];}).map(function(x){return '<li>'+esc(F[x])+'</li>';}).join('')+'</ul>'
+    +'<p>'+(M.regla_ausentes==='reportada'?'Los ausentes se asignan a la institución que los reportó; los que hoy están en sedes de otras instituciones aparecen en «Hoy en otra institución».':'Los ausentes se asignan a su institución de matrícula; los casos registrados en sedes de otras instituciones se cuentan en la sede principal.')
+    +' Los retirados se agrupan por la sede de la que se retiraron, según la base de retirados.</p>'
+    +'<p>Secretaría de Educación de Medellín · Estrategia En el Colegio Contamos con Vos'+(M.generado?' · Actualizado el '+esc(ddmm(M.generado)):'')+'.</p>';
+
+  dibujarMapa(sd);
+  window._sd=sd;
+}
+
+/* Mapa de sedes */
+function iniciarMapa(){
+  if(map||!window.L)return;
+  map=L.map('map',{scrollWheelZoom:false});
+  var fuentes=[['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}','Mapa base &copy; Esri, HERE, Garmin, OpenStreetMap'],
+               ['https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png','&copy; colaboradores de OpenStreetMap']];
+  var n=0;
+  (function usar(i){
+    var err=0,ok=0;base=L.tileLayer(fuentes[i][0],{maxZoom:19,attribution:fuentes[i][1]});
+    base.on('tileload',function(){ok++;});
+    base.on('tileerror',function(){if(++err>=4&&!ok&&i+1<fuentes.length){map.removeLayer(base);usar(i+1);}});
+    base.addTo(map);
+  })(n);
+}
+function dibujarMapa(sd){
+  var con=sd.filter(function(s){return s.lat&&s.lon;}),el=$('map');
+  if(!window.L||!con.length){
+    if(map){map.remove();map=null;}
+    el.innerHTML='<p class="sin-mapa">'+(window.L?'Las sedes de esta institución no tienen coordenadas.':'El mapa necesita conexión a internet para cargar.')+'</p>';return;
+  }
+  if(!map){el.innerHTML='';iniciarMapa();}
+  mk.forEach(function(m){m.remove();});mk=[];
+  con.forEach(function(s){
+    var on=s.i===SEL;
+    var c=L.circleMarker([s.lat,s.lon],{radius:on?13:10,color:on?'#0b8a62':'#ffffff',weight:on?5:3,fillColor:'#102341',fillOpacity:1}).addTo(map);
+    c.bindTooltip(esc(s.n),{permanent:true,className:'lb',direction:'right',offset:[10,0]});
+    c.bindPopup('<b>'+esc(s.full)+'</b><br>'+esc(s.dir)+(s.b?' · '+esc(s.b):'')+'<br>'+f(s.a[0])+' ausentes · '+f(s.r)+' retirados gestionados'
+      +'<br><a href="https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lon+'" target="_blank" rel="noopener">Cómo llegar</a>');
+    c.on('click',function(){elegir(s.i);});mk.push(c);
+  });
+  if(SEL===null)map.fitBounds(L.latLngBounds(con.map(function(s){return [s.lat,s.lon];})).pad(.45),{maxZoom:16});
+}
+function elegir(i){
+  SEL=SEL===i?null:i;window._tabla();dibujarMapa(window._sd);
+  var s=window._sd[i];if(map&&SEL!==null&&s.lat)map.setView([s.lat,s.lon],17);
+}
+document.addEventListener('click',function(e){var tr=e.target.closest&&e.target.closest('tr.r[data-i]');if(tr)elegir(+tr.dataset.i);});
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var tr=e.target.closest&&e.target.closest('tr.r[data-i]');if(tr){e.preventDefault();elegir(+tr.dataset.i);}});
+$('imprimir').addEventListener('click',function(){window.print();});
+
+opciones();
+window.addEventListener('hashchange',desdeHash);
+desdeHash();
+})();
+</script>
+</body>
+</html>

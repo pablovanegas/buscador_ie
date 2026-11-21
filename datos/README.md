@@ -7,6 +7,9 @@
 | `instituciones_no_incluidas.xlsx` | Las 338 instituciones de la base que **no** están en el buscador: 335 no oficiales (privadas) y 3 oficiales. Incluye sus sedes, modelos, grados y tarifas publicadas. |
 | `instituciones_clei.xlsx` | Oferta para jóvenes y adultos, del buscador y de la base SINEB: **IES CLEI** (116) e **IES Modelos flexibles** (212, con una columna por modelo), más las hojas de CLEI en/fuera del buscador, un resumen por tema y un resumen por modelo. Distingue **fin de semana** (filas en amarillo), si CLEI y el fin de semana coinciden en la misma sede, y la **atención e inclusión** (adultos, discapacidad, talentos excepcionales, zona rural). |
 | `reporte_cruce_html_sineb.xlsx` | Calidad del cruce entre el buscador y SINEB, con las diferencias de nombre, teléfono y correo institucionales de cada institución. |
+| `tablero.js` | Datos del tablero de permanencia (`TABLERO` y `TABLERO_META`): conteos por institución y sede. Lo genera `scripts/actualizar_tablero.py`; no se edita a mano. |
+| `auditoria_ubicaciones.xlsx` | Auditoría de ubicaciones contra la capa de sedes educativas del DUE: para cada sede principal y cada sede, la dirección, el barrio y las coordenadas antes y después, la distancia y el estado (bien ubicada, revisar, mal ubicada). Incluye las diferencias de pertenencia de sedes entre la capa 2024 y SINEB 2026. |
+| `reporte_tablero.xlsx` | Calidad del tablero: indicadores por institución (para cuadrar con Power BI), mesas fuera de corte o repetidas, nombres que no cruzaron y casos fuera del buscador. Sin datos de estudiantes. |
 
 ## Cómo se integró
 
@@ -46,3 +49,44 @@ python3 scripts/integrar_sineb.py --sanear-fuente
 Para actualizar los modelos flexibles, reemplaza `fuente/IE_con_Modelos_Flexibles_2026_V2.xlsx` con la misma estructura de hojas y vuelve a ejecutar el script.
 
 El script es idempotente: vuelve a generar las variables `SINEB`, `MF`, `MF_EXTRA` y `MF_META` en `index.html` y los libros de Excel.
+
+## Tablero de permanencia y ubicaciones
+
+`scripts/actualizar_tablero.py` se corre **después** de `integrar_sineb.py`:
+
+```bash
+python3 scripts/actualizar_tablero.py --bases "RUTA/DE/LA/CARPETA/DE/BASES" [--corte 2026-11-01] [--regla-ausentes matricula|reportada] [--solo-auditoria]
+```
+
+### Bases
+
+Van en una carpeta **fuera del repositorio**: tienen nombres, documentos, teléfonos y otros datos personales de estudiantes y no se suben a GitHub (el `.gitignore` las bloquea si alguien las copia aquí). El script reconoce cada archivo por su nombre; también se pueden indicar a mano con `--ausentismo`, `--retirados`, `--matricula`, `--mesas`, `--due` y `--sedes`. Si hay dos archivos del mismo tipo, usa el más reciente y lo avisa.
+
+| Base | Nombre contiene | Qué se usa |
+|---|---|---|
+| Reporte de ausentismo para informes (hoja Gestión) | `ausentismo` | DANE de la institución de matrícula y de la que reportó, DANE de la sede, estado del caso y fecha de reporte. |
+| Base completa cruzada de retirados | `retirad` | Estado SIMAT, «IE SIMAT», estado del cupo, sede de la que se retiró, per_id y documento (solo para no contar dos veces a un estudiante). |
+| Matrícula oficial | `matricula` | Matrícula oficial total por institución. |
+| Mesas de permanencia (exportación de Forms) | `mesas` | Fecha e institución de cada mesa. La columna con nombres de estudiantes no se lee para nada que se publique. |
+| DUE y directorio de núcleos (hoja DUE) | `due` | Rector, guardián y apoyo transversal de la sede principal; ubicación geocodificada para las sedes que no están en la capa. Celulares y correos no se publican. |
+| Capa de sedes educativas (`sedes_educativas_p.xls`) | `sedes_educativas` | Dirección, barrio y coordenadas de cada sede (fuente correcta de ubicación). |
+
+### Reglas del tablero
+
+1. **Ausentes**: casos del reporte de ausentismo con fecha de reporte hasta el corte. Por defecto se asignan a la **institución de matrícula** (como en el tablero de ejemplo de la I.E. Marco Fidel Suárez); con `--regla-ausentes reportada` se asignan a la institución que los reportó. **Acompañado y activo** = estado del caso «Reintegrado». La sede es `DANE_SEDE`; si esa sede no es de la institución, el caso se suma a la sede principal (regla de matrícula) o va a «Hoy en otra institución» (regla reportada).
+2. **Retirados con matrícula gestionada**: Estado SIMAT = MATRICULADO en la institución de «IE SIMAT», contando una vez a cada estudiante (mismo per_id o mismo documento). Se agrupan por la **sede de la que se retiraron** (`codigo_dane_sede` de la base); si se retiraron de otra institución, van a «Venían de otras instituciones». La base no trae la sede donde quedaron matriculados.
+3. **Mesas de permanencia**: registros con fecha hasta el corte. Se cuentan todas las filas, como en el ejemplo; las filas idénticas salvo el acta salen en el reporte para revisarlas.
+4. **Matrícula oficial**: total por institución (el archivo no trae matrícula por sede).
+5. **Cruces por nombre** (Mesas e «IE SIMAT», que no traen DANE): se comparan los nombres normalizados con los del buscador, la matrícula, el DUE y las sedes de SINEB. Los que no cruzan salen en el reporte.
+6. **Corte**: `--corte` (por defecto 1 de noviembre de 2026) es la fecha que muestra el tablero y el límite para mesas y reportes de ausentismo.
+
+### Ubicaciones
+
+La capa de sedes educativas del DUE es la fuente correcta. El script cruza por código DANE la sede principal de cada institución (14 dígitos) y cada sede de SINEB (12 dígitos):
+
+- **Coordenadas**: siempre las de la capa. Si una sede no está en la capa, se usa la ubicación geocodificada del DUE.
+- **Dirección**: se conserva la del buscador si es la misma dirección escrita de otra forma; si es distinta, se reemplaza por la de la capa en formato legible («Carrera 70 # 53-02»).
+- **Barrio**: el de la capa.
+- **Qué sedes tiene cada institución**: lo sigue diciendo SINEB 2026. La capa es vigencia 2024 y algunas sedes cambiaron de institución (hoja «Pertenencia» de la auditoría).
+
+Las correcciones se guardan en la variable `UBIC` de `index.html` (una línea, después de `MF_META`) y la página las aplica al cargar. `integrar_sineb.py` no la toca, así que se pueden correr los dos scripts en cualquier momento; el resultado es el mismo. `--solo-auditoria` genera el Excel de auditoría sin cambiar la página ni el tablero.

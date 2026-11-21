@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Medellín 360 · Reportar un caso</title>
+<meta name="theme-color" content="#00AEEF">
+<link rel="icon" href="assets/logo-alcaldia-medellin.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block" rel="stylesheet">
+<style>
+  /* Identidad visual del Buscador IE: Alcaldía de Medellín, Manual de Identidad Visual V20 */
+  :root{
+    --am-azul:#00AEEF;--am-logo:#00ACE6;--am-prof:#003A57;--am-amarillo:#FFDC2F;--am-cian:#00A7B8;--am-naranja:#F47B29;--am-morado:#AE3E97;--am-verde:#00904C;
+    --franja:linear-gradient(90deg,#00AEEF 0 16.66%,#FFDC2F 0 33.33%,#00A7B8 0 50%,#F47B29 0 66.66%,#AE3E97 0 83.33%,#00904C 0);
+    --bg:#F2F7FA;--sur:#fff;--sur2:#E8F4FA;--bdr:#D3E3EC;--bdr2:#B4CEDC;
+    --ink:#00293E;--ink2:#2F4B5A;--ink3:#557080;
+    --acc:#0077A8;--accl:#00AEEF;--acc-bg:rgba(0,174,239,.10);
+    --grn:#00804A;--blu:#003A57;
+    --r:10px;
+    --sh1:0 1px 2px rgba(0,41,62,.06),0 1px 1px rgba(0,41,62,.04);
+    --font:'Metropolis','Poppins',Arial,Helvetica,sans-serif;
+    --mono:'Roboto Mono',ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:var(--font);font-size:15px;line-height:1.5;background:var(--bg);color:var(--ink);padding-bottom:48px;-webkit-font-smoothing:antialiased;}
+  button,input,select,textarea{font:inherit;color:inherit;}
+  a{color:var(--acc);}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
+  .ico{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:18px;width:1em;height:1em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;flex-shrink:0;user-select:none;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20;}
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px;}
+
+  /* ---- Cabecera (la misma del buscador) ---- */
+  #tb{position:relative;height:80px;background:var(--am-logo);display:flex;align-items:center;gap:16px;padding:0 20px 4px 14px;color:#0E1B24;}
+  #tb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--franja);}
+  .tb-logo{height:66px;width:auto;display:block;flex-shrink:0;}
+  .brand{display:flex;flex-direction:column;justify-content:center;gap:2px;line-height:1.15;min-width:0;padding-left:16px;border-left:1.5px solid rgba(0,41,62,.35);}
+  .logo{font-size:19px;font-weight:700;letter-spacing:-.01em;color:#0E1B24;white-space:nowrap;margin:0;}
+  .tb-sub{font-size:12.5px;font-weight:500;color:var(--am-prof);white-space:nowrap;}
+  .tb-acts{margin-left:auto;display:flex;align-items:center;gap:8px;}
+  .tb-pill{font-size:11px;font-weight:600;color:var(--am-prof);background:rgba(255,255,255,.55);border:1px solid rgba(0,58,87,.2);padding:4px 10px;border-radius:20px;white-space:nowrap;}
+  .tb-link{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:19px;background:rgba(255,255,255,.94);border:1px solid rgba(0,58,87,.2);color:var(--am-prof);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s;}
+  .tb-link:hover{background:#fff;border-color:var(--am-prof);}
+  .tb-link .ico{font-size:18px;}
+
+  /* ---- Presentación ---- */
+  .intro{background:linear-gradient(180deg,#E6F7FD 0%,var(--sur) 100%);border-bottom:1px solid var(--bdr);}
+  .intro .wrap{padding-top:18px;padding-bottom:20px;}
+  .intro h1{display:flex;align-items:center;gap:8px;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:var(--am-prof);margin:16px 0 6px;}
+  .intro h1 .ico{font-size:28px;color:var(--acc);}
+  .intro p{font-size:14px;line-height:1.55;color:var(--ink2);margin:0;}
+  .badge-anon{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;font-weight:600;color:var(--blu);background:rgba(0,58,87,.08);border:1px solid rgba(0,58,87,.25);padding:5px 12px;border-radius:20px;}
+  .badge-anon .ico{font-size:15px;}
+  .demo-note{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:12.5px;line-height:1.5;color:#6b4a00;background:#fdf6e7;border:1px solid #f0dcae;border-radius:8px;padding:9px 12px;}
+  .demo-note .ico{font-size:17px;margin-top:1px;}
+
+  /* ---- Secciones: pestañas como las de la ficha ---- */
+  .stepper{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--bdr);margin-top:14px;}
+  .stepper::-webkit-scrollbar{display:none;}
+  .step-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:11px 13px;font-size:13px;font-weight:600;color:var(--ink3);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;cursor:pointer;transition:color .15s,border-color .15s;}
+  .step-chip:hover{color:var(--ink);}
+  .step-chip.done{color:var(--ink2);border-bottom-color:var(--bdr2);}
+  .step-chip.active{color:var(--acc);border-bottom-color:var(--acc);}
+
+  /* ---- Tarjetas de sección ---- */
+  .card{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;box-shadow:var(--sh1);margin-top:16px;overflow:hidden;}
+  .card-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--bdr);background:var(--sur2);}
+  .card-head .icn{width:36px;height:36px;border-radius:10px;background:var(--am-prof);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .card-head .icn .ico{font-size:20px;}
+  .card-head h2{font-size:16.5px;font-weight:600;letter-spacing:-.005em;margin:0;color:var(--ink);}
+  .card-body{padding:18px;}
+  .card-body + .card-body{border-top:1px solid var(--bdr);}
+  .field{margin-bottom:20px;}
+  .field:last-child{margin-bottom:0;}
+  .field label.q{display:block;font-size:14px;font-weight:600;color:var(--ink);margin-bottom:4px;}
+  .field .help{font-size:12.5px;color:var(--ink3);line-height:1.5;margin:0 0 10px;}
+  .card-body > .help{font-size:13px;color:var(--ink2);line-height:1.55;margin:0;}
+  .req{color:var(--am-naranja);font-weight:700;}
+
+  /* ---- Campos (como los del buscador) ---- */
+  input[type="text"], input[type="tel"], input[type="date"], select, textarea{
+    width:100%;font-size:14px;color:var(--ink);border:1px solid var(--bdr2);border-radius:var(--r);padding:11px 12px;
+    background:#fff;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s;
+  }
+  select{padding-right:32px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23557080' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}
+  input:focus, select:focus, textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-bg);}
+  input::placeholder, textarea::placeholder{color:#7a8b96;}
+  textarea{resize:vertical;min-height:88px;line-height:1.5;}
+  .counter{text-align:right;font-family:var(--mono);font-size:11px;color:var(--ink3);margin-top:4px;}
+
+  /* ---- Opciones: como los chips de los filtros ---- */
+  .pills{display:flex;flex-wrap:wrap;gap:8px;}
+  .pill-opt{position:relative;}
+  .pill-opt input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
+  .pill-opt span{display:inline-flex;align-items:center;padding:9px 14px;border:1px solid var(--bdr2);border-radius:var(--r);font-size:13.5px;font-weight:500;color:var(--ink2);background:var(--bg);transition:all .15s;}
+  .pill-opt:hover span{border-color:var(--acc);color:var(--acc);}
+  .pill-opt input:checked + span{border-color:var(--acc);background:var(--acc-bg);color:var(--acc);font-weight:600;}
+  .pill-opt input:focus-visible + span{outline:2px solid var(--acc);outline-offset:2px;}
+
+  .conditional{margin-top:14px;padding-top:14px;border-top:1px dashed var(--bdr2);}
+  .hidden{display:none !important;}
+
+  /* ---- Mapa simulado (colores del mapa del buscador) ---- */
+  .map-shell{border:1px solid var(--bdr2);border-radius:var(--r);overflow:hidden;}
+  .map-canvas{position:relative;height:230px;background:
+      linear-gradient(120deg, rgba(0,144,76,.16) 0 18%, transparent 18% 100%),
+      linear-gradient(200deg, rgba(0,144,76,.13) 0 12%, transparent 12% 100%),
+      linear-gradient(35deg, rgba(0,174,239,.18) 0 8%, transparent 8% 100%),
+      #EAF1F5;
+    cursor:crosshair; overflow:hidden;
+  }
+  .map-canvas .road{position:absolute;background:#ffffff;}
+  .map-canvas .road.h1{top:38%;left:0;right:0;height:5px;}
+  .map-canvas .road.h2{top:70%;left:0;right:0;height:4px;}
+  .map-canvas .road.v1{left:30%;top:0;bottom:0;width:5px;}
+  .map-canvas .road.v2{left:66%;top:0;bottom:0;width:4px;}
+  .map-canvas .poi{position:absolute;font-size:10px;font-weight:500;color:var(--ink3);background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px;white-space:nowrap;}
+  .map-canvas .center-label{position:absolute;top:12px;left:14px;font-size:13px;font-weight:700;color:var(--am-prof);}
+  .map-marker{position:absolute;width:30px;height:39px;transform:translate(-50%,-100%);transition:left .25s ease, top .25s ease;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));}
+  .map-hint{font-size:11.5px;color:var(--ink3);text-align:center;padding:8px 10px;margin:0;background:var(--sur2);border-top:1px solid var(--bdr);}
+  .map-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .coords{font-family:var(--mono);font-size:11px;color:var(--ink3);}
+  .btn-ghost{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:8px;border:1px solid var(--bdr2);background:var(--sur);color:var(--ink2);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;}
+  .btn-ghost:hover{border-color:var(--acc);color:var(--acc);}
+  .btn-ghost .ico{font-size:16px;}
+
+  /* ---- Foto de referencia ---- */
+  .upload-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .upload-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:8px;border:1px dashed var(--bdr2);background:var(--bg);color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;}
+  .upload-btn:hover{border-color:var(--acc);color:var(--acc);}
+  .upload-btn .ico{font-size:17px;}
+  .upload-name{font-size:12.5px;color:var(--ink3);}
+  input[type="file"]{display:none;}
+
+  /* ---- Busca tu Cupo: el botón amarillo del buscador ---- */
+  .invite-card{margin-top:14px;border-radius:var(--r);overflow:hidden;border:1px solid #e6c200;background:#fffbe8;}
+  .invite-head{display:flex;align-items:center;gap:9px;padding:12px 16px;background:var(--am-amarillo);color:#0E1B24;}
+  .invite-head .ico{font-size:20px;}
+  .invite-head p{margin:0;font-size:13.5px;font-weight:500;line-height:1.45;}
+  .invite-head strong{font-weight:700;}
+  .invite-body{padding:14px 16px 16px;}
+  .invite-body p{margin:0 0 12px;font-size:13.5px;color:var(--ink2);line-height:1.5;}
+  .cta-pill{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;border:1px solid #e6c200;background:var(--am-amarillo);color:#0E1B24 !important;text-decoration:none;font-size:13.5px;font-weight:700;transition:all .15s;}
+  .cta-pill:hover{background:#ffe55c;border-color:#0E1B24;}
+  .cta-pill .ico{font-size:17px;}
+  .cta-pill .ico.ext{font-size:14px;opacity:.7;}
+  .no-data-note{margin-top:14px;font-size:13px;color:var(--ink2);background:rgba(0,119,168,.06);border:1px solid rgba(0,119,168,.2);border-radius:8px;padding:10px 12px;line-height:1.5;}
+
+  /* ---- Consentimiento y envío ---- */
+  .consent{display:flex;gap:10px;align-items:flex-start;background:var(--sur2);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;}
+  .consent input{margin-top:3px;flex-shrink:0;width:17px;height:17px;accent-color:var(--acc);}
+  .consent label{font-size:12.5px;color:var(--ink2);line-height:1.55;}
+  .submit-note{font-size:12px;color:var(--ink3);text-align:center;margin:10px 0 0;}
+  .submit-wrap{padding:20px 18px 24px;text-align:center;border-top:1px solid var(--bdr);}
+  .btn-submit{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--acc);color:#fff;border:1px solid var(--acc);font-weight:600;font-size:15px;padding:13px 20px;border-radius:var(--r);cursor:pointer;transition:background .15s,border-color .15s;}
+  .btn-submit:hover{background:var(--am-prof);border-color:var(--am-prof);}
+  .btn-submit .ico{font-size:19px;}
+  .error-msg{color:#B42318;font-size:12.5px;font-weight:600;margin-top:10px;display:none;}
+
+  /* ---- Confirmación ---- */
+  #confirmation{display:none;margin-top:18px;background:var(--sur);border:1px solid var(--bdr);border-radius:12px;box-shadow:var(--sh1);overflow:hidden;text-align:center;}
+  #confirmation .m-top{height:5px;background:var(--franja);}
+  #confirmation .conf-in{padding:30px 22px 26px;}
+  #confirmation .check{width:58px;height:58px;border-radius:50%;background:rgba(0,144,76,.1);color:var(--grn);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;}
+  #confirmation .check .ico{font-size:34px;font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 40;}
+  #confirmation h2{margin:0 0 8px;font-size:21px;font-weight:600;letter-spacing:-.01em;color:var(--ink);}
+  #confirmation p{margin:0 0 16px;font-size:14px;color:var(--ink2);line-height:1.55;}
+  .radicado{display:inline-block;font-family:var(--mono);font-size:15px;font-weight:500;letter-spacing:.5px;color:var(--am-prof);background:var(--sur2);border:1px dashed var(--bdr2);padding:8px 16px;border-radius:8px;margin-bottom:14px;}
+  #confirmation p.demo-sent{display:inline-block;font-size:12.5px;font-weight:600;color:#6b4a00;background:#fdf6e7;border:1px solid #f0dcae;border-radius:8px;padding:6px 12px;}
+  .btn-again{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--bdr2);color:var(--ink2);font-weight:600;font-size:13px;padding:9px 16px;border-radius:var(--r);cursor:pointer;transition:all .15s;}
+  .btn-again:hover{border-color:var(--acc);color:var(--acc);}
+  .btn-again .ico{font-size:17px;}
+
+  /* ---- Pie ---- */
+  footer{margin:28px 0 0;padding:16px 0 0;border-top:1px solid var(--bdr);}
+  footer p{font-size:11.5px;color:var(--ink3);line-height:1.6;margin:0 0 4px;}
+  footer p strong{color:var(--ink2);}
+  footer a{display:inline-flex;align-items:center;gap:4px;color:var(--acc);font-weight:600;text-decoration:none;}
+  footer a:hover{text-decoration:underline;}
+  footer a .ico{font-size:15px;}
+
+  @media (max-width:640px){
+    #tb{height:64px;padding:0 10px 4px 8px;gap:10px;}
+    .tb-logo{height:50px;}
+    .brand{padding-left:10px;}
+    .logo{font-size:15px;}
+    .tb-sub,.tb-pill{display:none;}
+    .tb-link{height:34px;padding:0 11px;font-size:12.5px;gap:5px;}
+    .tb-link .ico{font-size:16px;}
+    .wrap{padding:0 12px;}
+    .intro h1{font-size:20px;}
+    .intro h1 .ico{font-size:24px;}
+    .card-head{padding:12px 14px;}
+    .card-body{padding:14px;}
+    .submit-wrap{padding:18px 14px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Cambio de esta versión (piloto 2): se retiró la pregunta "¿En qué situación se encontraba el menor?"
+     por quedar fuera del campo de acción de la Secretaría. En su lugar, tras la pregunta de edad,
+     se agrega una invitación a registrar los datos del estudiante en Busca tu Cupo
+     (https://www.medellin.edu.co/tucupo/). La sección de ubicación no fue modificada. -->
+<!-- En el Buscador IE: la página usa la identidad visual del buscador (cabecera, colores, tipografía e íconos),
+     tiene el enlace de regreso al buscador (cabecera y pie) y el aviso de página de ejemplo, porque el
+     formulario todavía no envía los reportes. Quitar el aviso al conectarlo. -->
+
+<header id="tb">
+  <img class="tb-logo" src="assets/logo-alcaldia-medellin.png" alt="Alcaldía de Medellín · Distrito de Ciencia, Tecnología e Innovación" width="83" height="60">
+  <div class="brand">
+    <div class="logo">Medellín 360</div>
+    <div class="tb-sub">Secretaría de Educación · RED 360</div>
+  </div>
+  <div class="tb-acts">
+    <span class="tb-pill">Piloto · v2</span>
+    <a class="tb-link" href="index.html" title="Ir al Buscador de Instituciones Educativas"><span class="ico" aria-hidden="true">arrow_back</span>Buscador IE</a>
+  </div>
+</header>
+
+<section class="intro">
+  <div class="wrap">
+    <p class="demo-note" role="note"><span class="ico" aria-hidden="true">info</span><span><strong>Página de ejemplo.</strong> Este formulario todavía no envía los reportes a la Secretaría de Educación.</span></p>
+    <h1><span class="ico" aria-hidden="true">person_search</span>Reportar un caso</h1>
+    <p>No pedimos su nombre ni el del menor. Solo necesitamos saber dónde y qué observó.</p>
+    <span class="badge-anon"><span class="ico" aria-hidden="true">lock</span>Su reporte es anónimo</span>
+  </div>
+</section>
+
+<div class="wrap">
+
+  <div class="stepper" id="stepper">
+    <span class="step-chip" data-step="0">Contacto</span>
+    <span class="step-chip" data-step="1">Ubicación</span>
+    <span class="step-chip" data-step="2">Cuándo lo vio</span>
+    <span class="step-chip" data-step="3">Sobre el menor</span>
+  </div>
+
+  <form id="reportForm" novalidate>
+
+    <!-- Sección 0 — Contacto -->
+    <section class="card" data-section="0">
+      <div class="card-head">
+        <div class="icn"><span class="ico" aria-hidden="true">call</span></div>
+        <h2>Contacto</h2>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label class="q">¿Podemos contactarlo nuevamente si necesitamos más información? <span class="req">*</span></label>
+          <p class="help">Solo lo usaríamos para aclarar el reporte. Si responde "No", su reporte sigue siendo igual de válido y totalmente anónimo.</p>
+          <div class="pills" id="contactConsentGroup">
+            <label class="pill-opt"><input type="radio" name="contactConsent" value="si" required><span>Sí</span></label>
+            <label class="pill-opt"><input type="radio" name="contactConsent" value="no"><span>No</span></label>
+          </div>
+          <div class="conditional hidden" id="contactNumberWrap">
+            <label class="q" for="contactNumber">Número de contacto</label>
+            <input type="tel" id="contactNumber" name="contactNumber" placeholder="Ej: 300 123 4567" maxlength="10" inputmode="numeric">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección 1 — Ubicación (sin cambios) -->
+    <section class="card" data-section="1">
+      <div class="card-head">
+        <div class="icn"><span class="ico" aria-hidden="true">location_on</span></div>
+        <h2>Ubicación</h2>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label class="q">¿Dónde vio al menor?</label>
+          <p class="help">Toque el mapa o arrastre el marcador hasta el lugar exacto.</p>
+          <div class="map-shell">
+            <div class="map-canvas" id="mapCanvas">
+              <span class="center-label">Medellín</span>
+              <div class="road h1"></div>
+              <div class="road h2"></div>
+              <div class="road v1"></div>
+              <div class="road v2"></div>
+              <span class="poi" style="top:20%;left:12%;">Estadio</span>
+              <span class="poi" style="top:16%;left:58%;">Jardín Botánico</span>
+              <span class="poi" style="top:58%;left:66%;">Centro Comercial</span>
+              <span class="poi" style="top:72%;left:22%;">Belén</span>
+              <svg class="map-marker" id="mapMarker" style="left:50%; top:50%;" viewBox="0 0 26 34" fill="none" aria-hidden="true">
+                <path d="M13 1C6.4 1 1 6.3 1 12.9 1 21.6 13 33 13 33s12-11.4 12-20.1C25 6.3 19.6 1 13 1z" fill="#003A57" stroke="#fff" stroke-width="2"/>
+                <circle cx="13" cy="12.8" r="4.6" fill="#00AEEF"/>
+              </svg>
+            </div>
+            <p class="map-hint">Toque cualquier punto del mapa para mover el marcador</p>
+          </div>
+          <div class="map-actions">
+            <span class="coords" id="coordsLabel">Coordenadas: 6.2442, -75.5812</span>
+            <button type="button" class="btn-ghost" id="useLocationBtn">
+              <span class="ico" aria-hidden="true">my_location</span>
+              Usar mi ubicación
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q">Foto de referencia (opcional)</label>
+          <p class="help">Puede adjuntar una foto del lugar si lo desea.</p>
+          <div class="upload-row">
+            <label class="upload-btn" for="photoInput">
+              <span class="ico" aria-hidden="true">photo_camera</span>
+              Adjuntar foto
+            </label>
+            <input type="file" id="photoInput" accept="image/*">
+            <span class="upload-name" id="photoName">Ningún archivo seleccionado</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q" for="addressInput">Dirección o punto de referencia</label>
+          <p class="help">Ejemplo: "Calle 50 con carrera 45, frente a la tienda La Esquina".</p>
+          <input type="text" id="addressInput" maxlength="150" placeholder='Ej: "Calle 50 con carrera 45..."'>
+          <div class="counter"><span id="addressCount">0</span>/150</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección 2 — Fecha y hora -->
+    <section class="card" data-section="2">
+      <div class="card-head">
+        <div class="icn"><span class="ico" aria-hidden="true">schedule</span></div>
+        <h2>Cuándo lo vio</h2>
+      </div>
+      <div class="card-body">
+        <div class="field">
+          <label class="q" for="dateInput">Fecha</label>
+          <input type="date" id="dateInput">
+        </div>
+        <div class="field">
+          <label class="q" for="timeSelect">Hora aproximada</label>
+          <select id="timeSelect">
+            <option value="">Seleccione una franja</option>
+            <option>Madrugada (12:00 a.m. – 6:00 a.m.)</option>
+            <option>Mañana (6:00 a.m. – 12:00 p.m.)</option>
+            <option>Tarde (12:00 p.m. – 6:00 p.m.)</option>
+            <option>Noche (6:00 p.m. – 12:00 a.m.)</option>
+            <option>No recuerdo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="q" for="observationText">Cuéntenos qué observó</label>
+          <p class="help">Cuándo, a qué hora y dónde vio al menor. Escriba con sus propias palabras.</p>
+          <textarea id="observationText" maxlength="500" placeholder="Ejemplo: lo veo todos los días hacia las 10 de la mañana en el semáforo..."></textarea>
+          <div class="counter"><span id="observationCount">0</span>/500</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección 3 — Información del menor -->
+    <section class="card" data-section="3">
+      <div class="card-head">
+        <div class="icn"><span class="ico" aria-hidden="true">person</span></div>
+        <h2>Sobre el menor</h2>
+      </div>
+      <div class="card-body">
+        <p class="help" style="margin-bottom:18px;">No pedimos el nombre, el documento ni fotografías del menor. Solo una descripción aproximada de lo que usted observó.</p>
+
+        <div class="field">
+          <label class="q">Edad aproximada</label>
+          <div class="pills">
+            <label class="pill-opt"><input type="radio" name="ageRange" value="menos-5"><span>Menos de 5 años</span></label>
+            <label class="pill-opt"><input type="radio" name="ageRange" value="6-10"><span>6-10 años</span></label>
+            <label class="pill-opt"><input type="radio" name="ageRange" value="11-14"><span>11-14 años</span></label>
+            <label class="pill-opt"><input type="radio" name="ageRange" value="15-17"><span>15-17 años</span></label>
+            <label class="pill-opt"><input type="radio" name="ageRange" value="no-sabe"><span>No sabe</span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q">¿Tiene los datos del estudiante para gestionar su cupo escolar?</label>
+          <p class="help">Si conoce su nombre completo y la institución donde estudiaba, podemos agilizar la gestión del cupo.</p>
+          <div class="pills" id="studentDataGroup">
+            <label class="pill-opt"><input type="radio" name="studentData" value="si"><span>Sí</span></label>
+            <label class="pill-opt"><input type="radio" name="studentData" value="no"><span>No</span></label>
+          </div>
+
+          <div class="invite-card hidden" id="inviteCard">
+            <div class="invite-head">
+              <span class="ico" aria-hidden="true">school</span>
+              <p>Recuerde: la matrícula oficial en Medellín es <strong>gratuita</strong> y no tiene costo.</p>
+            </div>
+            <div class="invite-body">
+              <p>Puede registrar directamente los datos del estudiante en la plataforma <strong>Busca tu Cupo</strong> para que nuestro equipo gestione el cupo lo más pronto posible.</p>
+              <a class="cta-pill" href="https://www.medellin.edu.co/tucupo/" target="_blank" rel="noopener">
+                <span class="ico" aria-hidden="true">how_to_reg</span>
+                Ir a Busca tu Cupo
+                <span class="ico ext" aria-hidden="true">open_in_new</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="no-data-note hidden" id="noDataNote">
+            No hay problema. Continúe con el reporte; nuestro equipo intentará identificar al estudiante con la información que nos comparta.
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="q">¿Tiene información adicional sobre el caso?</label>
+          <div class="pills" id="moreInfoGroup">
+            <label class="pill-opt"><input type="radio" name="moreInfo" value="si"><span>Sí</span></label>
+            <label class="pill-opt"><input type="radio" name="moreInfo" value="no"><span>No</span></label>
+          </div>
+          <div class="conditional hidden" id="commentsWrap">
+            <label class="q" for="commentsText">Comentarios adicionales</label>
+            <textarea id="commentsText" maxlength="500" placeholder="Cualquier detalle adicional que considere relevante..."></textarea>
+            <div class="counter"><span id="commentsCount">0</span>/500</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="consent">
+          <input type="checkbox" id="consentCheck" required>
+          <label for="consentCheck">Autorizo a la Secretaría de Educación de Medellín a tratar los datos de este reporte con el fin de adelantar la búsqueda activa de niñas, niños y adolescentes fuera del sistema educativo, conforme a la política de tratamiento de datos personales (Ley 1581 de 2012). <span class="req">*</span></label>
+        </div>
+        <p class="error-msg" id="errorMsg">Por favor responda las preguntas obligatorias y acepte el tratamiento de datos antes de enviar.</p>
+      </div>
+
+      <div class="submit-wrap">
+        <button type="submit" class="btn-submit"><span class="ico" aria-hidden="true">send</span>Enviar reporte</button>
+        <p class="submit-note">Al enviar, recibirá un número de radicado para su tranquilidad. No se le pedirá ningún dato personal adicional.</p>
+      </div>
+    </section>
+  </form>
+
+  <div id="confirmation">
+    <div class="m-top"></div>
+    <div class="conf-in">
+      <div class="check"><span class="ico" aria-hidden="true">check_circle</span></div>
+      <h2>¡Gracias por su reporte!</h2>
+      <p>Nuestro equipo revisará la información y coordinará la intervención necesaria en el territorio.</p>
+      <div class="radicado" id="radicadoNumber">RC-2026-000000</div>
+      <p class="demo-sent">Versión de ejemplo: este reporte no se envió.</p>
+      <div><button type="button" class="btn-again" id="resetBtn"><span class="ico" aria-hidden="true">add</span>Registrar otro reporte</button></div>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>Alcaldía de Medellín</strong> — Secretaría de Educación</p>
+    <p>Centro Administrativo Municipal, Bulevar San Juan, piso 3, Medellín, Colombia</p>
+    <p>Formulario Medellín 360 · Material de pilotaje, no vinculante</p>
+    <p><a href="index.html"><span class="ico" aria-hidden="true">arrow_back</span>Ir al Buscador de Instituciones Educativas</a></p>
+  </footer>
+</div>
+
+<script>
+  // --- Contacto: mostrar número si responde "Sí" ---
+  const contactConsentGroup = document.getElementById('contactConsentGroup');
+  const contactNumberWrap = document.getElementById('contactNumberWrap');
+  contactConsentGroup.addEventListener('change', (e) => {
+    contactNumberWrap.classList.toggle('hidden', e.target.value !== 'si');
+  });
+
+  // --- Contadores de caracteres ---
+  function bindCounter(inputId, counterId){
+    const el = document.getElementById(inputId);
+    const counter = document.getElementById(counterId);
+    el.addEventListener('input', () => { counter.textContent = el.value.length; });
+  }
+  bindCounter('addressInput', 'addressCount');
+  bindCounter('observationText', 'observationCount');
+  bindCounter('commentsText', 'commentsCount');
+
+  // --- Fecha por defecto: hoy ---
+  document.getElementById('dateInput').valueAsDate = new Date();
+
+  // --- Mapa simulado ---
+  const mapCanvas = document.getElementById('mapCanvas');
+  const mapMarker = document.getElementById('mapMarker');
+  const coordsLabel = document.getElementById('coordsLabel');
+  let mapSet = false;
+  const CENTER_LAT = 6.2442, CENTER_LNG = -75.5812;
+
+  function placeMarker(xPct, yPct){
+    mapMarker.style.left = xPct + '%';
+    mapMarker.style.top = yPct + '%';
+    const lat = (CENTER_LAT + (50 - yPct) * 0.0009).toFixed(4);
+    const lng = (CENTER_LNG + (xPct - 50) * 0.0009).toFixed(4);
+    coordsLabel.textContent = `Coordenadas: ${lat}, ${lng}`;
+    mapSet = true;
+  }
+  mapCanvas.addEventListener('click', (e) => {
+    const rect = mapCanvas.getBoundingClientRect();
+    const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+    const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+    placeMarker(xPct, yPct);
+  });
+  document.getElementById('useLocationBtn').addEventListener('click', () => {
+    placeMarker(50 + (Math.random()*6-3), 50 + (Math.random()*6-3));
+  });
+
+  // --- Foto de referencia ---
+  const photoInput = document.getElementById('photoInput');
+  const photoName = document.getElementById('photoName');
+  photoInput.addEventListener('change', () => {
+    photoName.textContent = photoInput.files.length ? photoInput.files[0].name : 'Ningún archivo seleccionado';
+  });
+
+  // --- Invitación Busca tu Cupo ---
+  const studentDataGroup = document.getElementById('studentDataGroup');
+  const inviteCard = document.getElementById('inviteCard');
+  const noDataNote = document.getElementById('noDataNote');
+  studentDataGroup.addEventListener('change', (e) => {
+    inviteCard.classList.toggle('hidden', e.target.value !== 'si');
+    noDataNote.classList.toggle('hidden', e.target.value !== 'no');
+  });
+
+  // --- Información adicional ---
+  const moreInfoGroup = document.getElementById('moreInfoGroup');
+  const commentsWrap = document.getElementById('commentsWrap');
+  moreInfoGroup.addEventListener('change', (e) => {
+    commentsWrap.classList.toggle('hidden', e.target.value !== 'si');
+  });
+
+  // --- Stepper: resalta la sección visible ---
+  const chips = document.querySelectorAll('.step-chip');
+  const sections = document.querySelectorAll('[data-section]');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        const idx = entry.target.getAttribute('data-section');
+        chips.forEach(c => c.classList.remove('active'));
+        chips.forEach(c => { if (c.dataset.step < idx) c.classList.add('done'); });
+        chips[idx].classList.add('active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  sections.forEach(s => observer.observe(s));
+  chips.forEach(c => c.addEventListener('click', () => {
+    sections[c.dataset.step].scrollIntoView({behavior:'smooth', block:'start'});
+  }));
+
+  // --- Envío del formulario (simulado, sin backend) ---
+  const form = document.getElementById('reportForm');
+  const errorMsg = document.getElementById('errorMsg');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const contactAnswered = form.querySelector('input[name="contactConsent"]:checked');
+    const consentChecked = document.getElementById('consentCheck').checked;
+    if (!contactAnswered || !consentChecked){
+      errorMsg.style.display = 'block';
+      return;
+    }
+    errorMsg.style.display = 'none';
+    const radicado = 'RC-' + new Date().getFullYear() + '-' + String(Math.floor(Math.random()*900000)+100000);
+    document.getElementById('radicadoNumber').textContent = radicado;
+    form.style.display = 'none';
+    document.getElementById('confirmation').style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    form.reset();
+    document.getElementById('dateInput').valueAsDate = new Date();
+    contactNumberWrap.classList.add('hidden');
+    inviteCard.classList.add('hidden');
+    noDataNote.classList.add('hidden');
+    commentsWrap.classList.add('hidden');
+    placeMarker(50,50);
+    mapSet = false;
+    document.getElementById('confirmation').style.display = 'none';
+    form.style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+</script>
+</body>
+</html>
