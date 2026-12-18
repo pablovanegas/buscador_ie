@@ -28,7 +28,7 @@ Buscador de instituciones educativas oficiales de Medellín para la Secretaría 
 | `index.html` | El buscador: una sola página con CSS, JS y datos incrustados (~430 KB) |
 | `tablero.html` + `datos/tablero.js` | Tablero de permanencia escolar por institución (`tablero.html#ie-<DANE>`) |
 | `medellin360.html` | Formulario piloto Medellín 360, solo de ejemplo |
-| `formularios/` | Formulario Microsoft Forms con todo lo que muestra el tablero (solo conteos): especificación `.md` y Word `.docx` para la importación rápida de Forms |
+| `formularios/` | Formularios de Microsoft Forms (especificación `.md` + Word `.docx` para la importación rápida). `forms_tablero_permanencia`: lo que muestra el tablero, solo conteos. `forms_seguimiento_cupo`: seguimiento interno caso a caso de la gestión de cupo; **recoge datos personales**, y sus respuestas se quedan en el OneDrive o SharePoint de la Alcaldía y nunca entran al repositorio |
 | `scripts/integrar_sineb.py` | Genera los datos del buscador (`SINEB`, `MF`…) y los Excel de `datos/` |
 | `scripts/actualizar_tablero.py` | Corrige ubicaciones con el DUE (`UBIC`) y genera `datos/tablero.js` y sus reportes. Lee bases con datos personales desde una carpeta **fuera** del repositorio |
 | `datos/fuente/` | Fuentes: SINEB saneada y el archivo de modelos flexibles 2026 de la Secretaría |
@@ -119,3 +119,4 @@ Son para estudiantes en extraedad (dos o más años de desfase). El archivo trae
 5. **Guía**: sigue el artículo «Tipo, carácter y especialidad» aunque se quitó el filtro Tipo. El usuario no ha dicho si se quita.
 6. **Verificación con MapGIS**: el usuario pidió contrastar ubicaciones con el MapGIS de la Alcaldía. Para eso se creó el entorno de nube `buscador_ie`, con acceso a `www.medellin.gov.co`, `geomedellin-m-medellin.opendata.arcgis.com` y `nominatim.openstreetmap.org`. La corrección que quedó en `main` usa la capa de sedes del DUE (vigencia 2024), que es fuente oficial; una revisión punto por punto contra el MapGIS queda opcional.
 7. **Medellín 360** es un piloto: el formulario no envía reportes. No presentarlo como funcional.
+8. **Formularios de Forms**: los `.md` y `.docx` de `formularios/` son el diseño. Los formularios se crean a mano en el Microsoft Forms de la Alcaldía; desde esta sesión no se pueden crear. El enlace del formulario de seguimiento de cupo no se publica en el buscador, porque el sitio es público y el formulario es de uso interno.

@@ -84,7 +84,7 @@ python3 scripts/actualizar_tablero.py --bases "RUTA/DE/LA/CARPETA/DE/BASES"
 | `index.html` | El buscador completo (una sola página, con los datos incluidos). |
 | `tablero.html` | Tablero de permanencia escolar: una sola plantilla para todas las instituciones (`tablero.html#ie-<DANE>`). |
 | `medellin360.html` | Formulario Medellín 360 (piloto v2, página de ejemplo que todavía no envía reportes), enlazado desde la cabecera del buscador. |
-| `formularios/` | Formulario Microsoft Forms para que cada institución reporte la información del tablero de permanencia: especificación (`.md`) y Word para importar en Forms (`.docx`). |
+| `formularios/` | Formularios de Microsoft Forms, cada uno con su especificación (`.md`) y un Word para la importación rápida (`.docx`). El del tablero (`forms_tablero_permanencia`) pide a cada institución la información del tablero de permanencia, solo conteos. El de seguimiento (`forms_seguimiento_cupo`) es de uso interno y lleva caso por caso la gestión del cupo de un estudiante. Este último sí recoge datos personales: sus respuestas nunca van al repositorio. |
 | `assets/` | Logo de la Alcaldía de Medellín y sello de En el Colegio Contamos con Vos. |
 | `datos/` | Fuentes en Excel, libros de apoyo, `tablero.js` (datos del tablero) y reportes de auditoría. |
 | `scripts/integrar_sineb.py` | Genera los datos del buscador y los libros de Excel. |
