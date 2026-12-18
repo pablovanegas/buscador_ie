@@ -28,6 +28,7 @@ Buscador de instituciones educativas oficiales de Medellín para la Secretaría 
 | `index.html` | El buscador: una sola página con CSS, JS y datos incrustados (~430 KB) |
 | `tablero.html` + `datos/tablero.js` | Tablero de permanencia escolar por institución (`tablero.html#ie-<DANE>`) |
 | `medellin360.html` | Formulario piloto Medellín 360, solo de ejemplo |
+| `formularios/` | Formulario Microsoft Forms con todo lo que muestra el tablero (solo conteos): especificación `.md` y Word `.docx` para la importación rápida de Forms |
 | `scripts/integrar_sineb.py` | Genera los datos del buscador (`SINEB`, `MF`…) y los Excel de `datos/` |
 | `scripts/actualizar_tablero.py` | Corrige ubicaciones con el DUE (`UBIC`) y genera `datos/tablero.js` y sus reportes. Lee bases con datos personales desde una carpeta **fuera** del repositorio |
 | `datos/fuente/` | Fuentes: SINEB saneada y el archivo de modelos flexibles 2026 de la Secretaría |
